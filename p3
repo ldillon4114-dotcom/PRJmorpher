@@ -1,0 +1,101 @@
+
+var $=function(s){return document.querySelector(s)};
+var cur=null,curTab='morpher',era='ALL',q='';
+var ERAS=['ALL','90s','2000s','2010s','2020s'];
+function hi(n){return (n||'').toLowerCase()}
+function matches(t){
+ if(era!=='ALL'&&t.e!==era)return false;
+ if(!q)return true;
+ var hay=hi(t.n)+' '+hi(t.m)+' '+hi(t.M);
+ (t.w||[]).concat(t.z||[]).forEach(function(x){hay+=' '+hi(x)});
+ if(t.b)hay+=' '+hi(t.b.n);if(t.g)hay+=' '+hi(t.g.n);if(t.s)hay+=' '+hi(t.s.n);
+ return hay.indexOf(q)>=0;
+}
+function drawGrid(){
+ var g=$('#grid');g.innerHTML='';
+ TEAMS.filter(matches).forEach(function(t){
+  var d=document.createElement('div');d.className='tcard';
+  d.innerHTML='<div class="yr">'+t.y+' · '+t.m.toUpperCase()+'</div><div class="nm">'+t.n+'</div><div class="mo">'+t.mc.split('!')[0]+'!</div><div class="dot" style="color:'+t.c+';background:'+t.c+'"></div>'+(t.b?'<span class="tag b">BATTALIZER</span>':'')+(t.g?'<span class="tag">GEM</span>':'')+(t.s?'<span class="tag">SCROLL</span>':'');
+  d.onclick=function(){openTeam(t.id)};
+  g.appendChild(d);
+ });
+}
+function buildChips(){
+ var c=$('#chips');c.innerHTML='';
+ ERAS.forEach(function(e){
+  var b=document.createElement('div');b.className='chip'+(era===e?' on':'');b.textContent=e==='ALL'?'ALL ERAS':e.toUpperCase();
+  b.onclick=function(){era=e;buildChips();drawGrid()};
+  c.appendChild(b);
+ });
+}
+var TABS=[['morpher','MORPHER'],['battlizer','BATTALIZER'],['weapons','WEAPONS'],['zords','ZORDS'],['megazord','MEGAZORD']];
+function buildTabs(){
+ var c=$('#tabs');c.innerHTML='';
+ var list=TABS.slice();
+ if(cur.s)list.push(['scroll','SCROLLS']);
+ if(cur.g)list.push(['gem','GEMS']);
+ list.forEach(function(tb){
+  var b=document.createElement('div');b.className='tab'+(curTab===tb[0]?' on':'');b.textContent=tb[1];
+  b.onclick=function(){setTab(tb[0])};
+  c.appendChild(b);
+ });
+}
+function openTeam(id){
+ cur=TEAMS.find(function(t){return t.id===id});curTab='morpher';
+ $('#home').style.display='none';$('#detail').style.display='block';
+ $('#dnm').textContent=cur.n.toUpperCase();$('#dyr').textContent=cur.y+' · '+cur.m.toUpperCase();
+ $('#dnm').style.color=cur.c;
+ buildTabs();setTab('morpher');
+ window.scrollTo(0,0);
+}
+function setTab(t){
+ curTab=t;buildTabs();
+ var b=$('#tabbody');b.innerHTML='';stopFX();
+ if(t==='morpher'){
+  b.innerHTML='<div class="note"><b>'+cur.m+'</b> · morph call: “'+cur.mc+'”</div>'+(cur.x?'<div class="note">'+cur.x+'</div>':'')+'<button class="act" style="background:'+cur.c+';color:#fff" id="btnMorph">MORPH!</button>';
+  $('#btnMorph').onclick=morphFX;
+  setHint('TAP MORPH TO TRANSFORM');
+ }else if(t==='battlizer'){
+  if(cur.b){
+   b.innerHTML='<div class="note"><b>'+cur.b.n+'</b> · call: “'+cur.b.call+'”</div><button class="act red" id="btnBat">BATTALIZE!</button>';
+   $('#btnBat').onclick=battFX;
+   setHint('TAP TO ARMOR UP');
+  }else{
+   b.innerHTML='<div class="note">No battlizer this team. Red Rangers get battlizers starting with In Space (Andros), and RPM is the one that skipped it: Scott never got an extra power-up on the show.</div>';
+   setHint('NO BATTALIZER ON FILE');
+  }
+ }else if(t==='weapons'||t==='zords'){
+  var arr=t==='weapons'?cur.w:cur.z;
+  var wl=document.createElement('div');wl.className='wlist';
+  arr.forEach(function(w){
+   var r=document.createElement('div');r.className='wrow';
+   r.innerHTML='<div class="wn">'+w+'</div><div class="wk">'+(t==='weapons'?'USE IT':'SUMMON')+'</div>';
+   r.onclick=function(){itemFX(t,w)};
+   wl.appendChild(r);
+  });
+  b.appendChild(wl);
+  setHint(t==='weapons'?'TAP A WEAPON TO WIELD IT':'TAP A ZORD TO CALL IT');
+ }else if(t==='megazord'){
+  b.innerHTML='<div class="note"><b>'+cur.M+'</b></div><button class="act" style="background:'+cur.c+';color:#fff" id="btnMega">ASSEMBLE MEGAZORD!</button>';
+  $('#btnMega').onclick=megaFX;
+  setHint('TAP TO ASSEMBLE');
+ }else if(t==='scroll'){
+  b.innerHTML='<div class="note"><b>'+cur.s.n+'</b> · tap the stage to unroll it</div>';
+  setHint('TAP THE STAGE TO UNROLL');
+  stageTapOnce=scrollFX;
+ }else if(t==='gem'){
+  b.innerHTML='<div class="gemrow" id="gemwrap"></div><div class="note"><b>'+cur.g.n+'</b> · press and hold to charge the glow, release to lock it in</div>';
+  drawGem(cur.g.k,0.35);
+  var wrap=$('#gemwrap'),down=false;
+  var start=function(e){e.preventDefault();down=true;gemCharge(true)};
+  var end=function(){if(down){down=false;gemCharge(false)}};
+  wrap.addEventListener('touchstart',start,{passive:false});wrap.addEventListener('mousedown',start);
+  window.addEventListener('touchend',end);window.addEventListener('mouseup',end);
+  setHint('HOLD THE '+cur.g.n.toUpperCase()+' TO CHARGE');
+ }
+ stageTapOnce=null;
+}
+function setHint(t){$('#hint').textContent=t}
+$('#search').oninput=function(){q=hi(this.value.trim());drawGrid()};
+$('#bk').onclick=function(){$('#detail').style.display='none';$('#home').style.display='block';stopFX();drawGrid()};
+buildChips();drawGrid();

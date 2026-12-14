@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MORPHER VAULT · every morpher, 1993 to Cosmic Fury</title>
+<meta name="theme-color" content="#0a0a10">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#f5c542;--bg:#0a0a10;--card:#14141f;--line:#26263a}
+html,body{background:var(--bg);color:#eee;font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;min-height:100%}
+#app{max-width:480px;margin:0 auto;padding:14px 12px 90px}
+h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-shadow:0 0 22px rgba(245,197,66,.45);margin-top:6px}
+.sub{font-size:10px;letter-spacing:3px;color:#8a8aa0;text-align:center;margin:4px 0 14px}
+#search{width:100%;background:#11111a;border:1px solid var(--line);border-radius:12px;color:#eee;padding:11px 14px;font-size:14px;outline:none;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#161624;border:1px solid var(--line);color:#9a9ab0;border-radius:20px;padding:7px 14px;font-size:11px;letter-spacing:1px;cursor:pointer}
+.chip.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s}
+.tcard:active{transform:scale(.96)}
+.tcard .yr{font-size:9px;color:#77778f;letter-spacing:2px}
+.tcard .nm{font-size:13px;font-weight:700;margin:3px 0 2px;line-height:1.25}
+.tcard .mo{font-size:10px;color:#9a9ab0}
+.tcard .dot{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px 2px currentColor}
+.tag{display:inline-block;font-size:8px;letter-spacing:1px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;color:#8a8aa0;margin-top:6px}
+.tag.b{border-color:var(--gold);color:var(--gold)}
+/* detail */
+.back{background:none;border:none;color:var(--gold);font-size:13px;letter-spacing:2px;padding:6px 0 10px;cursor:pointer}
+.dhead{text-align:center;margin-bottom:10px}
+.dhead .nm{font-size:22px;font-weight:800;letter-spacing:1px}
+.dhead .yr{font-size:10px;color:#8a8aa0;letter-spacing:2px;margin-top:2px}
+.stage{position:relative;background:radial-gradient(circle at 50% 38%,#1b1b2c 0%,#0d0d16 70%);border:1px solid var(--line);border-radius:16px;height:250px;overflow:hidden;margin-bottom:10px}
+#cv{width:100%;height:100%;display:block}
+.flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.mcall{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:13px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 14px currentColor;opacity:0;pointer-events:none}
+.hintline{text-align:center;font-size:10px;letter-spacing:2px;color:#77778f;margin-bottom:8px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:#161624;border:1px solid var(--line);color:#9a9ab0;border-radius:10px;padding:8px 12px;font-size:10px;letter-spacing:1px;cursor:pointer}
+.tab.on{background:var(--gold);color:#111;border-color:var(--gold);font-weight:700}
+.act{display:block;width:100%;background:var(--gold);color:#111;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:800;letter-spacing:2px;cursor:pointer;margin-bottom:8px}
+.act.red{background:#e0362e;color:#fff}
+.act:active{transform:scale(.97)}
+.wlist{display:flex;flex-direction:column;gap:6px}
+.wrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.wrow:active{transform:scale(.98)}
+.wrow .wn{font-size:13px;font-weight:600}
+.wrow .wk{font-size:9px;color:#8a8aa0;letter-spacing:1px;margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:3px 7px}
+.gemrow{display:flex;align-items:center;justify-content:center;padding:16px}
+.gem{cursor:pointer;position:relative}
+.note{font-size:11px;color:#8a8aa0;line-height:1.5;background:#12121c;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.homebtns{display:flex;gap:8px;margin-top:14px}
+.hbtn{flex:1;background:#161624;border:1px solid var(--line);color:#9a9ab0;border-radius:10px;padding:10px;font-size:10px;letter-spacing:1px;cursor:pointer;text-align:center}
+.morphcaption{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:3px;color:#fff;text-shadow:0 0 10px currentColor;opacity:0;pointer-events:none}
+.ring{position:absolute;border-radius:50%;border:2px solid #fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="home">
+<h1>MORPHER VAULT</h1>
+<div class="sub">EVERY MORPHER · 1993 TO COSMIC FURY</div>
+<input id="search" placeholder="search morphers, weapons, zords...">
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</div>
+<div id="detail" style="display:none">
+<button class="back" id="bk">‹ BACK TO VAULT</button>
+<div class="dhead"><div class="nm" id="dnm"></div><div class="yr" id="dyr"></div></div>
+<div class="tabs" id="tabs"></div>
+<div class="stage"><canvas id="cv"></canvas><div class="flash" id="flash"></div><div class="mcall" id="mcall"></div><div class="morphcaption" id="mc"></div></div>
+<div class="hintline" id="hint">TAP TO POWER IT UP</div>
+<div id="tabbody"></div>
+</div>
+</div>
+<script>
