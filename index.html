@@ -23,7 +23,9 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 .tcard .yr{font-size:9px;color:#77778f;letter-spacing:2px}
 .tcard .nm{font-size:13px;font-weight:700;margin:3px 0 2px;line-height:1.25}
 .tcard .mo{font-size:10px;color:#9a9ab0}
-.tcard .dot{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px 2px currentColor}
+.tcard .dot{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px 2px currentColor;z-index:2}
+.tcard .cimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;background:#0d0d16}
+.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .tag{display:inline-block;font-size:8px;letter-spacing:1px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;color:#8a8aa0;margin-top:6px}
 .tag.b{border-color:var(--gold);color:var(--gold)}
 /* detail */
@@ -32,7 +34,7 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 .dhead .nm{font-size:22px;font-weight:800;letter-spacing:1px}
 .dhead .yr{font-size:10px;color:#8a8aa0;letter-spacing:2px;margin-top:2px}
 .stage{position:relative;background:radial-gradient(circle at 50% 38%,#1b1b2c 0%,#0d0d16 70%);border:1px solid var(--line);border-radius:16px;height:250px;overflow:hidden;margin-bottom:10px}
-#cv{width:100%;height:100%;display:block}
+#cv{width:100%;height:100%;display:block;position:relative;z-index:1}
 .flash{position:absolute;inset:0;opacity:0;pointer-events:none}
 .mcall{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:13px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 14px currentColor;opacity:0;pointer-events:none}
 .hintline{text-align:center;font-size:10px;letter-spacing:2px;color:#77778f;margin-bottom:8px}
@@ -70,7 +72,7 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 <button class="back" id="bk">‹ BACK TO VAULT</button>
 <div class="dhead"><div class="nm" id="dnm"></div><div class="yr" id="dyr"></div></div>
 <div class="tabs" id="tabs"></div>
-<div class="stage"><canvas id="cv"></canvas><div class="flash" id="flash"></div><div class="mcall" id="mcall"></div><div class="morphcaption" id="mc"></div></div>
+<div class="stage"><img id="dimg" class="dimg" alt=""><canvas id="cv"></canvas><div class="flash" id="flash"></div><div class="mcall" id="mcall"></div><div class="morphcaption" id="mc"></div></div>
 <div class="hintline" id="hint">TAP TO POWER IT UP</div>
 <div id="tabbody"></div>
 </div>
@@ -233,7 +235,7 @@ function drawGrid(){
  var g=$('#grid');g.innerHTML='';
  TEAMS.filter(matches).forEach(function(t){
   var d=document.createElement('div');d.className='tcard';
-  d.innerHTML='<div class="yr">'+t.y+' · '+t.m.toUpperCase()+'</div><div class="nm">'+t.n+'</div><div class="mo">'+t.mc.split('!')[0]+'!</div><div class="dot" style="color:'+t.c+';background:'+t.c+'"></div>'+(t.b?'<span class="tag b">BATTALIZER</span>':'')+(t.h?'<span class="tag b">HONOR MENTION</span>':'')+(t.g?'<span class="tag">GEM</span>':'')+(t.s?'<span class="tag">SCROLL</span>':'');
+  d.innerHTML='<img class="cimg" loading="lazy" src="img/'+t.id+'.jpg" alt="'+t.n+' morpher"><div class="yr">'+t.y+' · '+t.m.toUpperCase()+'</div><div class="nm">'+t.n+'</div><div class="mo">'+t.mc.split('!')[0]+'!</div><div class="dot" style="color:'+t.c+';background:'+t.c+'"></div>'+(t.b?'<span class="tag b">BATTALIZER</span>':'')+(t.h?'<span class="tag b">HONOR MENTION</span>':'')+(t.g?'<span class="tag">GEM</span>':'')+(t.s?'<span class="tag">SCROLL</span>':'');
   d.onclick=function(){openTeam(t.id)};
   g.appendChild(d);
  });
@@ -264,6 +266,7 @@ function openTeam(id){
  $('#home').style.display='none';$('#detail').style.display='block';
  $('#dnm').textContent=cur.n.toUpperCase();$('#dyr').textContent=cur.y+' · '+cur.m.toUpperCase();
  $('#dnm').style.color=cur.c;
+ $('#dimg').src='img/'+id+'.jpg';
  buildTabs();setTab('morpher');
  window.scrollTo(0,0);
 }
