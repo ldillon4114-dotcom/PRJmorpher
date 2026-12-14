@@ -25,7 +25,8 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 .tcard .mo{font-size:10px;color:#9a9ab0}
 .tcard .dot{position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;box-shadow:0 0 10px 2px currentColor;z-index:2}
 .tcard .cimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;background:#0d0d16}
-.dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.dimg{position:absolute;inset:6% 4%;width:92%;height:88%;object-fit:contain;z-index:0;filter:drop-shadow(0 20px 46px rgba(0,0,0,.75));transition:transform .3s}
+.dimg.go{transform:scale(1.09)}
 .tag{display:inline-block;font-size:8px;letter-spacing:1px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;color:#8a8aa0;margin-top:6px}
 .tag.b{border-color:var(--gold);color:var(--gold)}
 /* detail */
@@ -33,11 +34,13 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 .dhead{text-align:center;margin-bottom:10px}
 .dhead .nm{font-size:22px;font-weight:800;letter-spacing:1px}
 .dhead .yr{font-size:10px;color:#8a8aa0;letter-spacing:2px;margin-top:2px}
-.stage{position:relative;background:radial-gradient(circle at 50% 38%,#1b1b2c 0%,#0d0d16 70%);border:1px solid var(--line);border-radius:16px;height:250px;overflow:hidden;margin-bottom:10px}
+.stage{position:relative;background:radial-gradient(circle at 50% 38%,#1b1b2c 0%,#0d0d16 70%);border:1px solid var(--line);border-radius:16px;height:calc(100dvh - 300px);min-height:340px;overflow:hidden;margin-bottom:10px}
 #cv{width:100%;height:100%;display:block;position:relative;z-index:1}
 .flash{position:absolute;inset:0;opacity:0;pointer-events:none}
-.mcall{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:13px;font-weight:800;letter-spacing:2px;color:#fff;text-shadow:0 0 14px currentColor;opacity:0;pointer-events:none}
+.mcall{position:absolute;left:0;right:0;top:16px;text-align:center;font-size:17px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 18px currentColor,0 0 44px currentColor;opacity:0;pointer-events:none;padding:0 8px}
 .hintline{text-align:center;font-size:10px;letter-spacing:2px;color:#77778f;margin-bottom:8px}
+.actbig{display:block;width:100%;border:none;border-radius:16px;padding:18px;font-size:20px;font-weight:900;letter-spacing:3px;cursor:pointer;margin-bottom:8px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.actbig:active{transform:scale(.97)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;background:#161624;border:1px solid var(--line);color:#9a9ab0;border-radius:10px;padding:8px 12px;font-size:10px;letter-spacing:1px;cursor:pointer}
@@ -73,7 +76,8 @@ h1{font-size:30px;letter-spacing:6px;text-align:center;color:var(--gold);text-sh
 <div class="dhead"><div class="nm" id="dnm"></div><div class="yr" id="dyr"></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="stage"><img id="dimg" class="dimg" alt=""><canvas id="cv"></canvas><div class="flash" id="flash"></div><div class="mcall" id="mcall"></div><div class="morphcaption" id="mc"></div></div>
-<div class="hintline" id="hint">TAP TO POWER IT UP</div>
+<button class="actbig" id="bigMorph" style="background:var(--gold);color:#111">MORPH!</button>
+<div class="hintline" id="hint">TAP THE MORPHER TO POWER IT UP</div>
 <div id="tabbody"></div>
 </div>
 </div>
@@ -267,6 +271,13 @@ function openTeam(id){
  $('#dnm').textContent=cur.n.toUpperCase();$('#dyr').textContent=cur.y+' · '+cur.m.toUpperCase();
  $('#dnm').style.color=cur.c;
  $('#dimg').src='img/'+id+'.jpg';
+ $('#dimg').classList.remove('go');
+ var sg=document.querySelector('.stage');
+ sg.style.background='radial-gradient(circle at 50% 34%,'+cur.c+'59 0%,#0d0d16 74%)';
+ var hints={phone:'TAP THE MORPHER TO FLIP IT OPEN',charger:'TAP TO SLIDE IN THE CHARGER',blade:'TAP TO DRAW IT',card:'TAP TO SWIPE THE CARD',wrist:'TAP THE MORPHER TO HIT THE BUTTON'};
+ $('#hint').textContent=hints[cur.ty]||'TAP THE MORPHER TO MORPH';
+ var bm=$('#bigMorph');bm.style.background=cur.c;bm.style.color=cur.id==='mmpr'||cur.id==='oaa'?'#fff':'#fff';
+ bm.onclick=morphFX;
  buildTabs();setTab('morpher');
  window.scrollTo(0,0);
 }
@@ -490,9 +501,13 @@ function showCall(t,c){var m=$('#mcall');m.textContent=t;m.style.color=c;var mc=
 function morphFX(){
  sizeCv();var c=cur.c;
  var era1=['mmpr','alien','zeo','turbo','space'].indexOf(cur.id)>=0;
- S(cur.snd||(era1?'morph1':'morph2'),1);
- showCall(cur.mc,c);
- flashCol(c,140);boom(30,'rays',c,70);
+ var open={phone:['coin',.9],charger:['gem_charge',.45],blade:['sword',.5],card:['spark',.7],wrist:['coin',.9]}[cur.ty]||['coin',.8];
+ S(open[0],open[1]);
+ var di=$('#dimg');di.classList.add('go');
+ setTimeout(function(){di.classList.remove('go')},420);
+ setTimeout(function(){
+  S(era1?'morph1':'morph2',1);showCall(cur.mc,c);flashCol(c,150);boom(34,'rays',c,80);
+ },420);
  var step=0;
  fxRun=function(){
   if(step<cur.r.length&&fxt%14===0){
@@ -501,7 +516,9 @@ function morphFX(){
    step++;
   }
  };
- setTimeout(function(){fxRun=null;showCall(cur.mc+' — ROLL CALL COMPLETE',c)},cur.r.length*14*16+600);
+ var endT=420+cur.r.length*14*16+600;
+ setTimeout(function(){fxRun=null;S('morph3',.9);flashCol('#ffffff',180);boom(40,'rings','#ffffff',70);showCall(cur.mc+' — ROLL CALL COMPLETE',c)},endT);
+ setTimeout(function(){S('roar',.65)},endT+520);
 }
 function colName(hex){
  var map={'#e0362e':'RED RANGER','#2b6ad4':'BLUE RANGER','#1c1c1c':'BLACK RANGER','#f5d21b':'YELLOW RANGER','#f26fb2':'PINK RANGER','#1e8a3c':'GREEN RANGER','#f5f5f5':'WHITE RANGER','#c9a227':'GOLD RANGER','#c0c0c0':'SILVER RANGER','#7fd4e8':'BLUE ALIEN','#4aa5c0':'BLUE ALIEN','#e8e8f5':'ALIEN RANGER','#b57fd4':'PINK ALIEN','#1c9ad6':'CYAN RANGER','#9a2bd6':'PURPLE RANGER','#a9a9a9':'TITANIUM RANGER','#e8e8e8':'RANGER','#f9a13a':'ORANGE RANGER'};
@@ -541,7 +558,7 @@ function relicFX(w){
 }
 function drawRelic(k,col){gemKind=k;gemCol=col||cur.c;gemOn=true;charging=false}
 function drawGemFrame(){gemFrame()}
-$('#cv').addEventListener('click',function(){if(curTab==='scroll'&&stageTapOnce)stageTapOnce()});
+$('#cv').addEventListener('click',function(){if(curTab==='morpher'){morphFX();return}if(curTab==='scroll'&&stageTapOnce)stageTapOnce()});
 sizeCv();loop();
 
 /* ---------- audio ---------- */
